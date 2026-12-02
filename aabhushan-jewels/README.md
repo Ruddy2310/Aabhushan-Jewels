@@ -1,38 +1,27 @@
 # Aabhushan Jewels
 
-Front-end for a jewellery shop in Rajkot (college project).
+Jewellery shop in Rajkot (college project): website + backend.
 
-- Single-file site: `index.html` (HTML + CSS + JS, product photos embedded)
-- Live price breakup driven by an editable "Aaj no bhav" gold/silver rate
-- Shop by occasion, saved pieces, bag, checkout form, WhatsApp ordering
-- Node.js backend with SQLite: products, daily rates and orders
-- Bag and saved pieces are kept in `localStorage`
+- Backend: Node.js + Express + SQLite (built-in `node:sqlite`, no native build)
+- Products, daily gold/silver rates (Aaj no bhav) and orders live in the database
+- Prices are calculated on the server; the browser only sends product ids and quantities
+- Admin page at `/admin`: edit rates, see/update orders, edit/add/hide products
 
-All products, prices, rates and shop details are sample data. Online payment is a demo only.
+## Run (needs Node 22.13 or newer)
+```
+cd aabhushan-jewels
+npm install
+copy .env.example .env      (Mac/Linux: cp .env.example .env)
+# open .env and change ADMIN_TOKEN to your own long password
+npm start
+```
+Site: http://localhost:3000  ·  Admin: http://localhost:3000/admin
 
-## Run locally
-Needs Node.js 22.13 or newer. No `npm install` (no dependencies).
-
-    ADMIN_KEY=your-secret npm start
-
-Windows PowerShell:
-
-    $env:ADMIN_KEY="your-secret"; npm start
-
-Open http://localhost:3000. The database `shop.db` is created on first run.
+## Test
+`npm test`
 
 ## API
-| Method | Route | Admin key | Use |
-|---|---|---|---|
-| GET | `/api/products` | no | product list |
-| GET | `/api/rates` | no | current rates |
-| PUT | `/api/rates` | yes | update rates, e.g. `{"g22":7000}` |
-| POST | `/api/orders` | no | place an order |
-| GET | `/api/orders` | yes | all orders |
-| PATCH | `/api/orders/:id` | yes | status: new, confirmed, shipped, delivered, cancelled |
+Public: `GET /api/products`, `GET /api/rates`, `POST /api/orders`, `GET /api/orders/:code?phone=...`
+Admin (header `Authorization: Bearer <ADMIN_TOKEN>`): `PUT /api/admin/rates`, `GET /api/admin/orders`, `PATCH /api/admin/orders/:code`, `GET/POST/PATCH/DELETE /api/admin/products`
 
-Admin routes take the `x-admin-key` header:
-
-    curl -H "x-admin-key: your-secret" http://localhost:3000/api/orders
-
-`products.json` only seeds new products; editing it does not change rows already in `shop.db`.
+All products, prices, rates and shop details are sample data.

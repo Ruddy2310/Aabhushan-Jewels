@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shop Admin · Aabhushan</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF7EE;--card:#FFFDF8;--ink:#241513;--mute:#7B6B62;--line:#E7DCC8;--deep:#2A0B12;--gold:#C79A45;--gold2:#E6C27A;--bad:#b3261e;--ok:#1f8f4d}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#150D0C;--card:#1F1413;--ink:#F3E9DA;--mute:#B5A596;--line:#3A2A27}}
+:root[data-theme="dark"]{--bg:#150D0C;--card:#1F1413;--ink:#F3E9DA;--mute:#B5A596;--line:#3A2A27}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;margin:0}
+header{background:var(--deep);color:#F2E2BE;padding:14px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:22px;flex:1}header a{color:var(--gold2);font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px;display:grid;gap:28px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+section h2{font-size:24px;margin-bottom:12px}
+input,select,button,textarea{font:inherit;color:inherit}
+input,select{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-width:0}
+button{border:1px solid var(--ink);background:none;border-radius:999px;padding:7px 16px;cursor:pointer}
+button.p{background:var(--gold);border-color:var(--gold);color:var(--deep);font-weight:600}
+.rates{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}.rates label{display:grid;font-size:13px;color:var(--mute)}.rates input{width:120px;font:600 18px Fraunces,serif;color:var(--ink)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+td.n,th.n{text-align:right;white-space:nowrap}.meta{color:var(--mute);font-size:13px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.st-placed{color:var(--gold)}.st-cancelled{color:var(--bad)}.st-delivered{color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.grid label{display:grid;font-size:12.5px;color:var(--mute)}
+td input{width:80px}
+#login{max-width:380px;margin:60px auto}#login form{display:grid;gap:10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:99px;opacity:0;transition:.2s;pointer-events:none}.toast.on{opacity:1}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Aabhushan · Shop admin</h1><a href="/">View site</a><button id="out" hidden style="color:#F2E2BE;border-color:#E6C27A77">Log out</button></header>
+
+<section id="login"><h2>Log in</h2><p class="meta">Use the ADMIN_TOKEN from the server's .env file.</p>
+<form id="lf"><input id="tok" type="password" required placeholder="Admin token" autocomplete="current-password"><button class="p">Log in</button><p class="meta" id="lerr" style="color:var(--bad)"></p></form></section>
+
+<main id="app" hidden>
+<section><h2>Aaj no bhav</h2><form id="rf" class="rates"></form><p class="meta" id="rmeta"></p></section>
+
+<section><h2>Orders</h2>
+<div class="bar"><select id="ofilter"><option value="">All orders</option><option>placed</option><option>confirmed</option><option>shipped</option><option>delivered</option><option>cancelled</option></select><button id="oref">Refresh</button><span class="meta" id="ocount"></span></div>
+<div class="tw"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th class="n">Total</th><th>Status</th></tr></thead><tbody id="orows"></tbody></table></div></section>
+
+<section><h2>Products</h2>
+<div class="tw"><table><thead><tr><th>Piece</th><th>Weight g</th><th>Making %</th><th>Stones ₹</th><th class="n">Price now</th><th>On site</th><th></th></tr></thead><tbody id="prows"></tbody></table></div>
+<h2 style="font-size:19px;margin:20px 0 10px">Add a piece</h2>
+<form id="pf"><div class="grid">
+<label>Name<input name="name" required></label>
+<label>Metal<select name="metal"><option>Gold</option><option>Rose gold</option><option>Diamond</option><option>Silver</option></select></label>
+<label>Rate<select name="rateKey"><option value="g22">22K gold</option><option value="g18">18K gold</option><option value="ag">Silver</option></select></label>
+<label>Purity<input name="purity" required placeholder="22K / 18K / 92.5"></label>
+<label>Weight (g)<input name="weight" type="number" step="0.01" min="0.01" required></label>
+<label>Making %<input name="makingPct" type="number" step="0.1" min="0" max="100" value="12"></label>
+<label>Stones ₹<input name="stonePrice" type="number" min="0" value="0"></label>
+<label>Occasions<input name="occasions" placeholder="Lagna,Bhet"></label>
+<label>Image path<input name="image" placeholder="/images/p0.jpg"></label>
+<label>Note<input name="note"></label>
+</div><p><button class="p">Add piece</button></p></form></section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id),inr=n=>"₹"+Number(n).toLocaleString("en-IN");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STATUSES=["placed","confirmed","shipped","delivered","cancelled"];
+let token="";try{token=sessionStorage.getItem("aj_admin")||""}catch(e){}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2000)}
+async function api(url,opt={}){const r=await fetch(url,{...opt,headers:{"content-type":"application/json",authorization:"Bearer "+token}});
+ if(r.status==401){logout();throw new Error("Wrong admin token")}const d=r.status==204?null:await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Error "+r.status);return d}
+const when=s=>new Date(s.replace(" ","T")+"Z").toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+
+async function loadRates(){const rates=await (await fetch("/api/rates")).json();
+ $("rf").innerHTML=rates.map(r=>`<label>${esc(r.label)} (₹/g)<input type="number" min="1" step="1" name="${esc(r.key)}" value="${r.perGram}" required></label>`).join("")+`<button class="p">Save today's rates</button>`;
+ $("rmeta").textContent="Last updated "+when(rates.map(r=>r.updatedAt).sort().pop())+". Product prices update automatically."}
+$("rf").onsubmit=async e=>{e.preventDefault();const body={};new FormData(e.target).forEach((v,k)=>body[k]=Math.round(+v));
+ try{await api("/api/admin/rates",{method:"PUT",body:JSON.stringify(body)});toast("Rates saved");loadRates();loadProducts()}catch(err){toast(err.message)}};
+
+async function loadOrders(){const f=$("ofilter").value,list=await api("/api/admin/orders"+(f?"?status="+f:""));
+ $("ocount").textContent=list.length+" order"+(list.length==1?"":"s");
+ $("orows").innerHTML=list.length?list.map(o=>`<tr><td><strong>${esc(o.code)}</strong><div class="meta">${when(o.createdAt)} · ${o.payment=="cod"?"Cash on delivery":"UPI"}</div></td>
+ <td>${esc(o.name)}<div class="meta"><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · <a href="https://wa.me/91${esc(o.phone)}" target="_blank" rel="noopener">WhatsApp</a></div><div class="meta">${esc(o.address)}</div>${o.giftNote?`<div class="meta">🎁 ${esc(o.giftNote)}</div>`:""}</td>
+ <td>${o.items.map(i=>`${i.qty} × ${esc(i.name)}`).join("<br>")}</td>
+ <td class="n">${inr(o.total)}${o.delivery?`<div class="meta">incl. ${inr(o.delivery)} delivery</div>`:""}</td>
+ <td><select data-order="${esc(o.code)}" class="st-${o.status}">${STATUSES.map(s=>`<option${s==o.status?" selected":""}>${s}</option>`).join("")}</select></td></tr>`).join(""):`<tr><td colspan="5" class="meta">No orders yet.</td></tr>`}
+$("ofilter").onchange=loadOrders;$("oref").onclick=loadOrders;
+$("orows").onchange=async e=>{const s=e.target;if(!s.dataset.order)return;
+ try{await api("/api/admin/orders/"+s.dataset.order,{method:"PATCH",body:JSON.stringify({status:s.value})});s.className="st-"+s.value;toast(s.dataset.order+" → "+s.value)}catch(err){toast(err.message);loadOrders()}};
+
+async function loadProducts(){const list=await api("/api/admin/products");
+ $("prows").innerHTML=list.map(p=>`<tr data-pid="${p.id}"><td><strong>${esc(p.name)}</strong><div class="meta">${esc(p.metal)} · ${esc(p.purity)}</div></td>
+ <td><input type="number" step="0.01" min="0.01" name="weight" value="${p.weight}"></td><td><input type="number" step="0.1" min="0" name="makingPct" value="${p.makingPct}"></td><td><input type="number" min="0" name="stonePrice" value="${p.stonePrice}"></td>
+ <td class="n">${inr(p.price)}</td><td><input type="checkbox" name="active"${p.active?" checked":""} style="width:auto"></td><td><button data-save>Save</button></td></tr>`).join("")}
+$("prows").onclick=async e=>{if(!e.target.matches("[data-save]"))return;const tr=e.target.closest("tr"),q=n=>tr.querySelector(`[name=${n}]`);
+ const body={weight:+q("weight").value,makingPct:+q("makingPct").value,stonePrice:Math.round(+q("stonePrice").value),active:q("active").checked};
+ try{await api("/api/admin/products/"+tr.dataset.pid,{method:"PATCH",body:JSON.stringify(body)});toast("Saved");loadProducts()}catch(err){toast(err.message)}};
+$("pf").onsubmit=async e=>{e.preventDefault();const f=e.target,v=n=>f[n].value.trim();
+ const body={name:v("name"),metal:v("metal"),rateKey:v("rateKey"),purity:v("purity"),weight:+v("weight"),makingPct:+v("makingPct")||0,stonePrice:Math.round(+v("stonePrice")||0),occasions:v("occasions").split(",").map(s=>s.trim()).filter(Boolean),note:v("note"),image:v("image")};
+ try{await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});f.reset();toast("Piece added");loadProducts()}catch(err){toast(err.message)}};
+
+function logout(){token="";try{sessionStorage.removeItem("aj_admin")}catch(e){}$("app").hidden=true;$("out").hidden=true;$("login").hidden=false}
+$("out").onclick=logout;
+async function start(){try{await api("/api/admin/check")}catch(e){$("lerr").textContent=token?e.message:"";return logout()}
+ try{sessionStorage.setItem("aj_admin",token)}catch(e){}$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;
+ loadRates();loadOrders().catch(e=>toast(e.message));loadProducts().catch(e=>toast(e.message))}
+$("lf").onsubmit=e=>{e.preventDefault();token=$("tok").value.trim();start()};
+if(token)start();
+</script></body></html>
