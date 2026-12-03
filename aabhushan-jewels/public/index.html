@@ -156,7 +156,7 @@ if(d.p){cart[d.p]=Math.min(cart[d.p]+1,10);cartUI()}if(d.m){if(--cart[d.m]<1)del
 if(t.id=="openCart")$("cartOv").classList.add("show");
 if(t.id=="trackLink"){e.preventDefault();track()}
 if(t.id=="wl"){onlyWish=!onlyWish;$("shop").scrollIntoView();render();toast(onlyWish?"Showing saved pieces":"Showing everything")}
-if(d.close!==undefined||t.classList.contains("ov"))closeAll();
+if(d.close!==undefined||e.target.classList.contains("ov"))closeAll();
 if(t.id=="checkout"){if(!Object.keys(cart).length)return toast("Your bag is empty");$("cartOv").classList.remove("show");checkout()}});
 $("q").oninput=render;$("sort").onchange=render;
 $("grid").innerHTML=`<p class="empty">Loading the collection…</p>`;
