@@ -99,7 +99,7 @@ $("pf").onsubmit=async e=>{e.preventDefault();const f=e.target,v=n=>f[n].value.t
 
 function logout(){token="";try{sessionStorage.removeItem("aj_admin")}catch(e){}$("app").hidden=true;$("out").hidden=true;$("login").hidden=false}
 $("out").onclick=logout;
-async function start(){try{await api("/api/admin/check")}catch(e){$("lerr").textContent=token?e.message:"";return logout()}
+async function start(){try{await api("/api/admin/check")}catch(e){$("lerr").textContent=e.message;return logout()}
  try{sessionStorage.setItem("aj_admin",token)}catch(e){}$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;
  loadRates();loadOrders().catch(e=>toast(e.message));loadProducts().catch(e=>toast(e.message))}
 $("lf").onsubmit=e=>{e.preventDefault();token=$("tok").value.trim();start()};
